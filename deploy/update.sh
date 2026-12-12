@@ -12,5 +12,4 @@ php artisan optimize:clear
 php artisan optimize
 php artisan filament:optimize
 php artisan up
-sudo systemctl reload php8.3-fpm
 echo "Selesai: $(git log -1 --format='%h %s')"
