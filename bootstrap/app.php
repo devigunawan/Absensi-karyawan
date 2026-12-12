@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['employee' => \App\Http\Middleware\EnsureEmployee::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
+        // Di server, HTTPS ditangani reverse proxy (Caddy) di depan Nginx.
+        // Nginx aplikasi hanya bisa diakses dari jaringan Docker/lokal (dibatasi firewall).
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1,172.16.0.0/12'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
