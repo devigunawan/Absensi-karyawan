@@ -33,7 +33,9 @@
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
       Absen Pulang<small>Ambil foto selfie di lokasi kerja</small>
     </a>
-  @elseif ($schedule && $schedule->shift && ! $attendance?->check_out_at)
+  @elseif ($missed)
+    <div class="alert bad">Waktu absen untuk shift ini sudah lewat. Jika Anda sebenarnya masuk kerja, minta HR melakukan koreksi absensi.</div>
+  @elseif ($schedule && $schedule->shift && ! $attendance?->check_in_at)
     <div class="alert warn">Absen masuk dibuka {{ $schedule->shift->checkin_open_minutes }} menit sebelum shift dimulai.</div>
   @endif
 

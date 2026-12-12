@@ -26,11 +26,16 @@ class HomeController extends Controller
         $next = Schedule::with('shift.workLocation')->where('employee_id', $employee->id)
             ->whereDate('work_date', '>', $now->toDateString())->whereNotNull('shift_id')->orderBy('work_date')->first();
 
+        $canCheckIn = $service->activeShift($employee, $now) !== null && ! $attendance?->check_in_at;
+        $missed = ! $canCheckIn && $schedule?->shift && ! $attendance?->check_in_at
+            && $now->gt($service->shiftWindow($schedule)[1]);
+
         return view('app.home', [
             'employee' => $employee,
             'schedule' => $schedule,
             'attendance' => $attendance,
-            'canCheckIn' => $active && ! $attendance?->check_in_at,
+            'canCheckIn' => $canCheckIn,
+            'missed' => $missed,
             'canCheckOut' => $active && $attendance?->check_in_at && ! $attendance?->check_out_at,
             'next' => $next,
         ]);

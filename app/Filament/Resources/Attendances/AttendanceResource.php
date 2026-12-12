@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class AttendanceResource extends Resource
 {
@@ -33,6 +34,15 @@ class AttendanceResource extends Resource
     public static function table(Table $table): Table
     {
         return AttendancesTable::configure($table);
+    }
+
+    /** Atasan hanya melihat absensi bawahan langsungnya. */
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery();
+        $ids = auth()->user()?->visibleEmployeeIds();
+
+        return $ids === null ? $query : $query->whereIn('employee_id', $ids);
     }
 
     public static function canCreate(): bool

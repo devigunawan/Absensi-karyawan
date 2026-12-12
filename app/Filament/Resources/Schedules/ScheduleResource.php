@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class ScheduleResource extends Resource
 {
+    use \App\Filament\Concerns\AdminOnly;
+
     protected static ?string $model = Schedule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;

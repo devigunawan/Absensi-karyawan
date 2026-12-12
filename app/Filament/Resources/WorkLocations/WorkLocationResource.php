@@ -16,6 +16,8 @@ use Filament\Tables\Table;
 
 class WorkLocationResource extends Resource
 {
+    use \App\Filament\Concerns\AdminOnly;
+
     protected static ?string $model = WorkLocation::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;

@@ -48,6 +48,19 @@ class User extends Authenticatable implements FilamentUser
         return $this->employee?->subordinates()->exists() ?? false;
     }
 
+    /**
+     * Id karyawan yang datanya boleh dilihat user ini di panel admin.
+     * null = semua (admin); selain itu hanya bawahan langsung.
+     */
+    public function visibleEmployeeIds(): ?array
+    {
+        if ($this->isAdmin()) {
+            return null;
+        }
+
+        return $this->employee?->subordinates()->pluck('id')->all() ?? [];
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->is_active && ($this->isAdmin() || $this->isSupervisor());

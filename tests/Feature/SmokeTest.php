@@ -90,4 +90,27 @@ class SmokeTest extends TestCase
         $this->actingAs(User::where('email', 'admin@contoh.test')->first());
         $this->get('/app')->assertRedirect();
     }
+
+    public function test_dashboard_counts_and_supervisor_scope(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-14 08:00'));
+        $budi = Employee::where('employee_number', 'K-0002')->first();
+        \App\Models\Attendance::create(['employee_id' => $budi->id, 'work_date' => '2026-12-14', 'check_in_at' => '2026-12-14 07:20:00', 'late_minutes' => 20]);
+
+        $all = (new \App\Services\TodaySummary)->counts();
+        $this->assertSame(['scheduled' => 4, 'present' => 1, 'late' => 1, 'absent' => 3, 'flagged' => 0], $all);
+
+        $this->actingAs(User::where('email', 'rina@contoh.test')->first());
+        $this->get('/admin')->assertOk()->assertSee('Kehadiran hari ini');
+        $this->get('/admin/attendances')->assertOk();
+        $this->get('/admin/employees')->assertForbidden();
+        $this->get('/admin/work-locations')->assertForbidden();
+    }
+
+    public function test_home_hides_check_in_after_shift_ended(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-14 17:00'));
+        $this->actingAs(User::where('email', 'budi@contoh.test')->first());
+        $this->get('/app')->assertOk()->assertSee('Waktu absen untuk shift ini sudah lewat')->assertDontSee('Absen Masuk<small>', false);
+    }
 }

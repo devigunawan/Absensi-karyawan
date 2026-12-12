@@ -75,6 +75,7 @@ class AttendancesTable
                     ]),
                 Action::make('correct')
                     ->label('Koreksi')
+                    ->visible(fn () => auth()->user()?->isAdmin())
                     ->icon('heroicon-o-pencil-square')
                     ->color('warning')
                     ->fillForm(fn (Attendance $record) => ['check_in_at' => $record->check_in_at, 'check_out_at' => $record->check_out_at])
