@@ -48,8 +48,8 @@ class ShiftResource extends Resource
                 ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, $get) => $rule->where('work_location_id', $get('work_location_id')))
                 ->validationMessages(['unique' => 'Nama shift ini sudah ada di lokasi tersebut.'])
                 ->columnSpanFull(),
-            TimePicker::make('start_time')->label('Jam mulai')->required()->seconds(false)->native(true),
-            TimePicker::make('end_time')->label('Jam selesai')->required()->seconds(false)->native(true)
+            TimePicker::make('start_time')->label('Jam mulai')->required(),
+            TimePicker::make('end_time')->label('Jam selesai')->required()
                 ->helperText('Boleh melewati tengah malam, misalnya 23.00–07.00.'),
             TextInput::make('late_tolerance_minutes')->label('Toleransi terlambat (menit)')->integer()->minValue(0)->maxValue(120)->default(10)->required(),
             TextInput::make('checkin_open_minutes')->label('Absen masuk dibuka (menit sebelum mulai)')->integer()->minValue(0)->maxValue(240)->default(60)->required(),

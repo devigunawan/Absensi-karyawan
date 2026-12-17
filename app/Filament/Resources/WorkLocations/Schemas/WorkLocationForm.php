@@ -16,7 +16,7 @@ class WorkLocationForm
     {
         return $schema
             ->components([
-                Section::make('Lokasi')
+                Section::make('Lokasi')->columnSpanFull()
                     ->description('Salin koordinat dari Google Maps (klik kanan pada titik lokasi, lalu klik angka koordinatnya).')
                     ->columns(2)
                     ->schema([
@@ -34,20 +34,23 @@ class WorkLocationForm
                             ->helperText('Antara 100 dan 250 meter.'),
                         Toggle::make('is_active')->label('Aktif')->default(true),
                     ]),
-                Section::make('Jam shift di lokasi ini')
+                Section::make('Jam shift di lokasi ini')->columnSpanFull()
+                    ->description('Isi jam dengan format 24 jam, misalnya 07:00, 15:00, 23:00.')
                     ->schema([
                         Repeater::make('shifts')
                             ->relationship()
                             ->hiddenLabel()
-                            ->columns(5)
+                            ->columns(['default' => 1, 'sm' => 3])
+                            ->itemLabel(fn (array $state) => $state['name'] ?? 'Shift baru')
+                            ->collapsible()
                             ->defaultItems(0)
                             ->addActionLabel('Tambah shift')
                             ->schema([
-                                TextInput::make('name')->label('Nama shift')->required()->placeholder('Pagi'),
-                                TimePicker::make('start_time')->label('Mulai')->required()->seconds(false),
-                                TimePicker::make('end_time')->label('Selesai')->required()->seconds(false)->helperText('Boleh melewati tengah malam'),
-                                TextInput::make('late_tolerance_minutes')->label('Toleransi terlambat (menit)')->integer()->minValue(0)->default(10)->required(),
-                                TextInput::make('checkin_open_minutes')->label('Absen dibuka (menit sebelum)')->integer()->minValue(0)->default(60)->required(),
+                                TextInput::make('name')->label('Nama shift')->required()->placeholder('Pagi')->live(onBlur: true),
+                                TimePicker::make('start_time')->label('Jam mulai')->required(),
+                                TimePicker::make('end_time')->label('Jam selesai')->required()->helperText('Boleh lewat tengah malam'),
+                                TextInput::make('late_tolerance_minutes')->label('Toleransi terlambat')->suffix('menit')->integer()->minValue(0)->default(10)->required(),
+                                TextInput::make('checkin_open_minutes')->label('Absen dibuka sebelum mulai')->suffix('menit')->integer()->minValue(0)->default(60)->required(),
                             ]),
                     ]),
             ]);
