@@ -26,13 +26,8 @@ class EmployeeForm
             Select::make('default_shift_id')->label('Shift tetap')
                 ->options(fn ($get) => self::shiftOptionsFor($forBulk ? null : $get('primary_location_id')))
                 ->placeholder($forBulk ? 'Pilih shift' : 'Tidak ada (jadwal diisi manual)')
-                ->helperText('Jadwal harian dibuat otomatis 31 hari ke depan dari shift ini. Ubah per tanggal di menu Jadwal shift bila ada pengecualian.')
+                ->helperText('Berlaku setiap hari; tanggal di Kalender libur otomatis Off. Jadwal dibuat otomatis 31 hari ke depan. Ubah per tanggal di menu Jadwal shift bila ada pengecualian.')
                 ->required($forBulk)
-                ->columnSpanFull(),
-            CheckboxList::make('work_days')->label('Hari kerja')
-                ->options(\App\Services\ScheduleGenerator::DAY_NAMES)
-                ->default([1, 2, 3, 4, 5, 6])->columns(7)->required()
-                ->helperText('Hari yang tidak dicentang dan tanggal di Kalender libur otomatis Off.')
                 ->columnSpanFull(),
         ];
     }

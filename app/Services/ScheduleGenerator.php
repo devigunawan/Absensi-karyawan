@@ -47,7 +47,6 @@ class ScheduleGenerator
     {
         $from = ($from ?? Carbon::today())->copy()->startOfDay();
         $to = $from->copy()->addDays(self::DAYS_AHEAD - 1);
-        $workDays = $employee->work_days ?: [1, 2, 3, 4, 5, 6];
 
         $existing = Schedule::where('employee_id', $employee->id)
             ->whereDate('work_date', '>=', $from->toDateString())->whereDate('work_date', '<=', $to->toDateString())
@@ -61,7 +60,7 @@ class ScheduleGenerator
             if (isset($existing[$date])) {
                 continue;
             }
-            $working = in_array($d->dayOfWeekIso, array_map('intval', $workDays), true) && ! isset($holidays[$date]);
+            $working = ! isset($holidays[$date]); // shift tetap berlaku setiap hari, kecuali tanggal libur
             Schedule::create([
                 'employee_id' => $employee->id,
                 'work_date' => $date,

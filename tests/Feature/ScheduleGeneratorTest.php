@@ -47,7 +47,7 @@ class ScheduleGeneratorTest extends TestCase
     {
         $this->assertSame(31, (new ScheduleGenerator)->generate($this->e));
         $this->assertSame($this->pagi->id, $this->shiftOn('2026-12-14'));
-        $this->assertNull($this->shiftOn('2026-12-19')); // Sabtu
+        $this->assertSame($this->pagi->id, $this->shiftOn('2026-12-19')); // Sabtu tetap kerja
         $this->assertNull($this->shiftOn('2026-12-25')); // Natal
         $this->assertSame(0, (new ScheduleGenerator)->generate($this->e)); // tidak dobel
     }

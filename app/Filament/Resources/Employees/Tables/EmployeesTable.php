@@ -42,12 +42,12 @@ class EmployeesTable
                     ->label('Atur shift tetap')
                     ->icon('heroicon-o-clock')
                     ->modalSubmitActionLabel('Simpan')
-                    ->modalDescription('Shift dan hari kerja ini berlaku untuk semua karyawan yang dipilih. Jadwal harian dibuat otomatis; jadwal yang sudah diubah manual tidak ditimpa.')
+                    ->modalDescription('Shift ini berlaku setiap hari untuk semua karyawan yang dipilih. Jadwal harian dibuat otomatis; jadwal yang sudah diubah manual tidak ditimpa.')
                     ->schema(EmployeeForm::workPatternFields(forBulk: true))
                     ->action(function (Collection $records, array $data) {
                         $generator = app(ScheduleGenerator::class);
                         foreach ($records as $employee) {
-                            $employee->update(['default_shift_id' => $data['default_shift_id'], 'work_days' => array_map('intval', $data['work_days'])]);
+                            $employee->update(['default_shift_id' => $data['default_shift_id'], 'work_days' => [1, 2, 3, 4, 5, 6, 7]]);
                             $generator->regenerate($employee);
                         }
                         Notification::make()->success()->title('Shift tetap diatur untuk '.$records->count().' karyawan')->send();
