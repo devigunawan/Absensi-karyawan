@@ -9,7 +9,6 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -19,7 +18,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\CarbonPeriod;
+use Carbon\CarbonPeriod;
 
 class SchedulesTable
 {
@@ -57,20 +56,13 @@ class SchedulesTable
                             ->options(fn () => Employee::where('is_active', true)->orderBy('full_name')->pluck('full_name', 'id')),
                         DatePicker::make('from')->label('Dari tanggal')->required(),
                         DatePicker::make('until')->label('Sampai tanggal')->required()->afterOrEqual('from'),
-                        CheckboxList::make('days')->label('Hari')->options(self::DAYS)->default(array_keys(self::DAYS))->columns(7)->required(),
                         Select::make('shift_id')->label('Shift')->options(fn () => ScheduleForm::shiftOptions())->placeholder('Off / libur'),
                     ])
                     ->action(function (array $data) {
                         $count = 0;
                         foreach (CarbonPeriod::create($data['from'], $data['until']) as $date) {
-                            if (! in_array($date->dayOfWeekIso, array_map('intval', $data['days']), true)) {
-                                continue;
-                            }
                             foreach ($data['employees'] as $employeeId) {
-                                Schedule::updateOrCreate(
-                                    ['employee_id' => $employeeId, 'work_date' => $date->toDateString()],
-                                    ['shift_id' => $data['shift_id'] ?: null]
-                                );
+                                self::put((int) $employeeId, $date->toDateString(), $data['shift_id'] ?: null);
                                 $count++;
                             }
                         }
@@ -85,15 +77,23 @@ class SchedulesTable
                         $source = $target->copy()->subWeek();
                         $rows = Schedule::whereDate('work_date', '>=', $source)->whereDate('work_date', '<=', $source->copy()->endOfWeek())->get();
                         foreach ($rows as $row) {
-                            Schedule::updateOrCreate(
-                                ['employee_id' => $row->employee_id, 'work_date' => $row->work_date->copy()->addWeek()->toDateString()],
-                                ['shift_id' => $row->shift_id]
-                            );
+                            self::put($row->employee_id, $row->work_date->copy()->addWeek()->toDateString(), $row->shift_id);
                         }
                         Notification::make()->title($rows->count().' jadwal disalin ke minggu '.$target->format('d M'))->success()->send();
                     }),
             ])
             ->recordActions([EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
+    }
+
+    /** Simpan jadwal manual satu tanggal (menimpa jadwal otomatis di tanggal itu). */
+    public static function put(int $employeeId, string $date, ?int $shiftId): void
+    {
+        $row = Schedule::where('employee_id', $employeeId)->whereDate('work_date', $date)->first();
+        if ($row) {
+            $row->update(['shift_id' => $shiftId, 'is_auto' => false]);
+        } else {
+            Schedule::create(['employee_id' => $employeeId, 'work_date' => $date, 'shift_id' => $shiftId, 'is_auto' => false]);
+        }
     }
 }

@@ -54,4 +54,34 @@ class ShiftMasterTest extends TestCase
         $this->actingAs(User::where('email', 'rina@contoh.test')->first());
         $this->get('/admin/shifts')->assertForbidden();
     }
+
+    public function test_schedule_bulk_fill_and_copy_week(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-12-14 08:00');
+        $siang = Shift::where('name', 'Siang')->where('work_location_id', 1)->first();
+        Livewire::test(\App\Filament\Resources\Schedules\Pages\ListSchedules::class)
+            ->callTableAction('bulkFill', data: ['employees' => [2], 'from' => '2026-12-21', 'until' => '2026-12-23', 'shift_id' => $siang->id])
+            ->assertHasNoTableActionErrors();
+        $rows = \App\Models\Schedule::where('employee_id', 2)->whereDate('work_date', '>=', '2026-12-21')->whereDate('work_date', '<=', '2026-12-23')->get();
+        $this->assertCount(3, $rows);
+        $this->assertTrue($rows->every(fn ($r) => $r->shift_id === $siang->id && ! $r->is_auto));
+
+        Livewire::test(\App\Filament\Resources\Schedules\Pages\ListSchedules::class)
+            ->callTableAction('copyWeek', data: ['week' => '2026-12-28'])
+            ->assertHasNoTableActionErrors();
+        $this->assertSame($siang->id, \App\Models\Schedule::where('employee_id', 2)->whereDate('work_date', '2026-12-28')->value('shift_id'));
+        \Illuminate\Support\Carbon::setTestNow();
+    }
+
+    public function test_create_schedule_on_auto_date_replaces_it(): void
+    {
+        $date = now()->addDays(2)->toDateString();
+        $siang = Shift::where('name', 'Siang')->where('work_location_id', 1)->first();
+        Livewire::test(\App\Filament\Resources\Schedules\Pages\CreateSchedule::class)
+            ->fillForm(['employee_id' => 2, 'work_date' => $date, 'shift_id' => $siang->id])
+            ->call('create')->assertHasNoFormErrors();
+        $rows = \App\Models\Schedule::where('employee_id', 2)->whereDate('work_date', $date)->get();
+        $this->assertCount(1, $rows);
+        $this->assertSame($siang->id, $rows[0]->shift_id);
+    }
 }
