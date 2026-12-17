@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Employees\Schemas;
 
 use App\Models\User;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -17,6 +18,32 @@ use Illuminate\Validation\Rule;
 class EmployeeForm
 {
     public const STATUSES = ['tetap' => 'Tetap', 'kontrak' => 'Kontrak', 'harian' => 'Harian', 'magang' => 'Magang'];
+
+    /** Shift tetap: diisi sekali, jadwal harian dibuat otomatis. Dipakai juga di aksi massal. */
+    public static function workPatternFields(bool $forBulk = false): array
+    {
+        return [
+            Select::make('default_shift_id')->label('Shift tetap')
+                ->options(fn ($get) => self::shiftOptionsFor($forBulk ? null : $get('primary_location_id')))
+                ->placeholder($forBulk ? 'Pilih shift' : 'Tidak ada (jadwal diisi manual)')
+                ->helperText('Jadwal harian dibuat otomatis 31 hari ke depan dari shift ini. Ubah per tanggal di menu Jadwal shift bila ada pengecualian.')
+                ->required($forBulk)
+                ->columnSpanFull(),
+            CheckboxList::make('work_days')->label('Hari kerja')
+                ->options(\App\Services\ScheduleGenerator::DAY_NAMES)
+                ->default([1, 2, 3, 4, 5, 6])->columns(7)->required()
+                ->helperText('Hari yang tidak dicentang dan tanggal di Kalender libur otomatis Off.')
+                ->columnSpanFull(),
+        ];
+    }
+
+    public static function shiftOptionsFor($locationId): array
+    {
+        return \App\Models\Shift::with('workLocation')
+            ->when($locationId, fn ($q) => $q->where('work_location_id', $locationId))
+            ->orderBy('work_location_id')->orderBy('start_time')->get()
+            ->mapWithKeys(fn ($s) => [$s->id => ($locationId ? '' : $s->workLocation->name.' · ').$s->label()])->all();
+    }
 
     public static function configure(Schema $schema): Schema
     {
@@ -39,11 +66,12 @@ class EmployeeForm
                         DatePicker::make('join_date')->label('Tanggal masuk'),
                         DatePicker::make('contract_end_date')->label('Tanggal akhir kontrak')
                             ->visible(fn ($get) => in_array($get('employment_status'), ['kontrak', 'magang', 'harian'], true)),
-                        Select::make('primary_location_id')->label('Lokasi kerja utama')->relationship('primaryLocation', 'name')->required()->preload(),
+                        Select::make('primary_location_id')->label('Lokasi kerja utama')->relationship('primaryLocation', 'name')->required()->preload()->live(),
                         Select::make('otherLocations')->label('Lokasi lain yang diizinkan')->relationship('otherLocations', 'name')->multiple()->preload(),
                         DatePicker::make('exit_date')->label('Tanggal keluar'),
                         Toggle::make('is_active')->label('Aktif')->default(true),
                     ]),
+                    Tab::make('Jadwal kerja')->columns(2)->schema(self::workPatternFields()),
                     Tab::make('Pribadi')->columns(2)->schema([
                         TextInput::make('nik')->label('NIK KTP')->length(16)->numeric(),
                         TextInput::make('birth_place')->label('Tempat lahir'),

@@ -36,6 +36,7 @@ class SchedulesTable
                 TextColumn::make('shift_id')->label('Shift')->badge()
                     ->formatStateUsing(fn ($state, Schedule $record) => $record->shift?->label() ?? 'Off')
                     ->default('Off')
+                    ->description(fn (Schedule $record) => $record->is_auto ? 'otomatis' : 'manual')
                     ->color(fn (Schedule $record) => match ($record->shift?->name) { 'Pagi' => 'info', 'Siang' => 'warning', 'Malam' => 'primary', null => 'gray', default => 'success' }),
             ])
             ->filters([

@@ -16,6 +16,7 @@ class EditEmployee extends EditRecord
     protected function afterSave(): void
     {
         $this->syncAccount($this->record);
+        app(\App\Services\ScheduleGenerator::class)->regenerate($this->record);
     }
 
     protected function getHeaderActions(): array

@@ -19,6 +19,7 @@ class Employee extends Model
             'contract_end_date' => 'date',
             'exit_date' => 'date',
             'is_active' => 'boolean',
+            'work_days' => 'array',
         ];
     }
 
@@ -45,6 +46,11 @@ class Employee extends Model
     public function subordinates(): HasMany
     {
         return $this->hasMany(Employee::class, 'supervisor_id');
+    }
+
+    public function defaultShift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class, 'default_shift_id');
     }
 
     public function primaryLocation(): BelongsTo

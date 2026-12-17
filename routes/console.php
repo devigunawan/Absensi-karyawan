@@ -25,3 +25,10 @@ Artisan::command('absensi:hapus-foto-lama {--bulan=12}', function () {
 })->purpose('Hapus foto selfie absensi yang lebih tua dari 12 bulan');
 
 Schedule::command('absensi:hapus-foto-lama')->dailyAt('01:30');
+
+// Jadwal harian dari shift tetap karyawan, selalu tersedia 31 hari ke depan.
+Artisan::command('absensi:isi-jadwal', function (App\Services\ScheduleGenerator $generator) {
+    $this->info($generator->generateAll().' jadwal otomatis dibuat.');
+})->purpose('Isi jadwal otomatis dari shift tetap karyawan');
+
+Schedule::command('absensi:isi-jadwal')->dailyAt('00:10');

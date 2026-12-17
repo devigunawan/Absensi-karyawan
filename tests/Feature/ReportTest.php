@@ -42,8 +42,8 @@ class ReportTest extends TestCase
         $rows = collect(AttendanceReport::forMonth('2026-12')->summaryRows())->keyBy(0);
 
         $b = array_combine(AttendanceReport::summaryHeadings(), $rows['K-0002']);
-        $this->assertSame(6, $b['Hari kerja terjadwal']); // 14–19 Des, Minggu 20 off
-        $this->assertSame(1, $b['Hari libur/off']);
+        $this->assertSame(14, $b['Hari kerja terjadwal']); // 14–31 Des Senin–Sabtu, minus libur 24 & 25
+        $this->assertSame(4, $b['Hari libur/off']); // Minggu 20 & 27, 24 & 25 Des
         $this->assertSame(2, $b['Hadir']);
         $this->assertSame(1, $b['Terlambat (kali)']);
         $this->assertSame(25, $b['Terlambat (menit)']);

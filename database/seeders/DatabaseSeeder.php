@@ -59,15 +59,10 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Jadwal 7 hari ke depan: semua shift pagi di lokasi utamanya, Minggu libur.
-        for ($d = 0; $d < 7; $d++) {
-            $date = Carbon::today()->addDays($d);
-            foreach ($byNumber as $emp) {
-                Schedule::create([
-                    'employee_id' => $emp->id, 'work_date' => $date->toDateString(),
-                    'shift_id' => $date->isSunday() ? null : $shifts[$emp->primary_location_id]['Pagi']->id,
-                ]);
-            }
+        // Shift tetap: semua shift Pagi di lokasi utamanya, Senin–Sabtu. Jadwal 31 hari dibuat otomatis.
+        foreach ($byNumber as $emp) {
+            $emp->update(['default_shift_id' => $shifts[$emp->primary_location_id]['Pagi']->id, 'work_days' => [1, 2, 3, 4, 5, 6]]);
+            app(\App\Services\ScheduleGenerator::class)->generate($emp);
         }
 
         Holiday::create(['date' => '2026-12-25', 'name' => 'Hari Raya Natal', 'type' => 'nasional']);

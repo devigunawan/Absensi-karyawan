@@ -14,5 +14,6 @@ class CreateEmployee extends CreateRecord
     protected function afterCreate(): void
     {
         $this->syncAccount($this->record);
+        app(\App\Services\ScheduleGenerator::class)->regenerate($this->record);
     }
 }
