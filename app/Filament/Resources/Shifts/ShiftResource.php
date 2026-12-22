@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shifts;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\Shifts\Pages\ManageShifts;
 use App\Models\Schedule;
 use App\Models\Shift;
@@ -13,6 +14,7 @@ use Filament\Actions\ReplicateAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -24,7 +26,7 @@ use Illuminate\Validation\Rules\Unique;
 /** Master data shift: jam kerja per lokasi (Pagi, Siang, Malam, dst.). */
 class ShiftResource extends Resource
 {
-    use \App\Filament\Concerns\AdminOnly;
+    use AdminOnly;
 
     protected static ?string $model = Shift::class;
 
@@ -36,7 +38,7 @@ class ShiftResource extends Resource
 
     protected static ?string $modelLabel = 'shift';
 
-    protected static ?string $pluralModelLabel = 'Master shift';
+    protected static ?string $pluralModelLabel = 'Shift';
 
     public static function form(Schema $schema): Schema
     {
@@ -79,7 +81,7 @@ class ShiftResource extends Resource
                 DeleteAction::make()
                     ->before(function (Shift $record, DeleteAction $action) {
                         if (Schedule::where('shift_id', $record->id)->exists()) {
-                            \Filament\Notifications\Notification::make()->danger()
+                            Notification::make()->danger()
                                 ->title('Shift tidak bisa dihapus')
                                 ->body('Shift ini sudah dipakai di jadwal karyawan. Ubah jadwalnya dulu, atau cukup ganti jam shift ini.')
                                 ->send();

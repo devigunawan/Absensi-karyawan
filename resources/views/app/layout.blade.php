@@ -1,15 +1,17 @@
+@php($company = \App\Models\CompanySetting::current())
 <!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1D4ED8">
+<meta name="theme-color" content="#ffffff">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>@yield('title', 'Absensi') · {{ config('app.name') }}</title>
+<title>@yield('title', 'Absensi') · {{ $company->name }}</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="{{ $company->iconUrl(192) }}">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="/css/app.css?v=1">
+<link rel="stylesheet" href="/css/app.css?v=2">
+<style>:root{--brand:{{ $company->color()->base() }};--brand-on:{{ $company->color()->on() }};--brand-ink:{{ $company->color()->ink() }};--brand-soft:{{ $company->color()->soft() }}}</style>
 </head>
 <body>
 <div class="page">

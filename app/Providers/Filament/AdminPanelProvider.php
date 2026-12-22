@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\InitialsAvatarProvider;
+use App\Models\CompanySetting;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,11 +12,13 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -32,9 +36,16 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->brandName('Absensi Karyawan')
-            ->defaultAvatarProvider(\App\Filament\Support\InitialsAvatarProvider::class)
-            ->colors(['primary' => Color::Blue])
+            ->brandName(fn () => CompanySetting::current()->name)
+            ->brandLogo(fn () => CompanySetting::current()->logoUrl())
+            ->brandLogoHeight('2.25rem')
+            ->favicon(fn () => CompanySetting::current()->iconUrl(192))
+            // Logo perusahaan umumnya hanya cocok di latar terang.
+            ->darkMode(false)
+            // Pratinjau unggahan bawaan berlatar gelap, sehingga logo hitam tidak terlihat.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<style>.logo-upload .filepond--image-preview{background:#e5e5e5}</style>'))
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
+            ->colors(fn () => ['primary' => CompanySetting::current()->color()->palette(), 'gray' => Color::Neutral])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

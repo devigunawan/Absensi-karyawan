@@ -2,13 +2,12 @@
 
 namespace App\Filament\Resources\Employees\Schemas;
 
+use App\Models\Shift;
 use App\Models\User;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -26,7 +25,7 @@ class EmployeeForm
             Select::make('default_shift_id')->label('Shift tetap')
                 ->options(fn ($get) => self::shiftOptionsFor($forBulk ? null : $get('primary_location_id')))
                 ->placeholder($forBulk ? 'Pilih shift' : 'Tidak ada (jadwal diisi manual)')
-                ->helperText('Berlaku setiap hari; tanggal di Kalender libur otomatis Off. Jadwal dibuat otomatis 31 hari ke depan. Ubah per tanggal di menu Jadwal shift bila ada pengecualian.')
+                ->helperText('Berlaku setiap hari; tanggal di menu Hari libur otomatis Off. Jadwal dibuat otomatis 31 hari ke depan. Ubah per tanggal di menu Jadwal kerja bila ada pengecualian.')
                 ->required($forBulk)
                 ->columnSpanFull(),
         ];
@@ -34,7 +33,7 @@ class EmployeeForm
 
     public static function shiftOptionsFor($locationId): array
     {
-        return \App\Models\Shift::with('workLocation')
+        return Shift::with('workLocation')
             ->when($locationId, fn ($q) => $q->where('work_location_id', $locationId))
             ->orderBy('work_location_id')->orderBy('start_time')->get()
             ->mapWithKeys(fn ($s) => [$s->id => ($locationId ? '' : $s->workLocation->name.' · ').$s->label()])->all();
