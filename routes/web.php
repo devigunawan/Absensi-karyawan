@@ -4,9 +4,15 @@ use App\Http\Controllers\App\AttendanceController;
 use App\Http\Controllers\App\AuthController;
 use App\Http\Controllers\App\HomeController;
 use App\Http\Controllers\AttendancePhotoController;
+use App\Http\Controllers\BrandController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/app');
+
+// Identitas perusahaan (publik, dipakai juga di halaman masuk)
+Route::get('/manifest.webmanifest', [BrandController::class, 'manifest'])->name('merek.manifest');
+Route::get('/merek/logo', [BrandController::class, 'logo'])->name('merek.logo');
+Route::get('/merek/ikon-{size}', [BrandController::class, 'icon'])->whereIn('size', [192, 512])->name('merek.ikon');
 
 // Aplikasi karyawan (PWA)
 Route::middleware('guest')->group(function () {

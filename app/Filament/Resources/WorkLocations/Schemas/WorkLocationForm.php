@@ -3,9 +3,7 @@
 namespace App\Filament\Resources\WorkLocations\Schemas;
 
 use App\Models\WorkLocation;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -33,25 +31,6 @@ class WorkLocationForm
                             ->default(100)
                             ->helperText('Antara 100 dan 250 meter.'),
                         Toggle::make('is_active')->label('Aktif')->default(true),
-                    ]),
-                Section::make('Jam shift di lokasi ini')->columnSpanFull()
-                    ->description('Isi jam dengan format 24 jam, misalnya 07:00, 15:00, 23:00.')
-                    ->schema([
-                        Repeater::make('shifts')
-                            ->relationship()
-                            ->hiddenLabel()
-                            ->columns(['default' => 1, 'sm' => 3])
-                            ->itemLabel(fn (array $state) => $state['name'] ?? 'Shift baru')
-                            ->collapsible()
-                            ->defaultItems(0)
-                            ->addActionLabel('Tambah shift')
-                            ->schema([
-                                TextInput::make('name')->label('Nama shift')->required()->placeholder('Pagi')->live(onBlur: true),
-                                TimePicker::make('start_time')->label('Jam mulai')->required(),
-                                TimePicker::make('end_time')->label('Jam selesai')->required()->helperText('Boleh lewat tengah malam'),
-                                TextInput::make('late_tolerance_minutes')->label('Toleransi terlambat')->suffix('menit')->integer()->minValue(0)->default(10)->required(),
-                                TextInput::make('checkin_open_minutes')->label('Absen dibuka sebelum mulai')->suffix('menit')->integer()->minValue(0)->default(60)->required(),
-                            ]),
                     ]),
             ]);
     }

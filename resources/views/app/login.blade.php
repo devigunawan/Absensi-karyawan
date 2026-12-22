@@ -3,7 +3,8 @@
 @section('body')
 <div class="content" style="justify-content:center">
   <div style="display:flex;flex-direction:column;gap:6px">
-    <h1 class="title">Absensi Karyawan</h1>
+    <div class="login-brand" style="margin-bottom:20px">@include('brand.logo')</div>
+    <h1 class="title">Absensi karyawan</h1>
     <span class="muted">Masuk dengan akun yang diberikan HR.</span>
   </div>
   @if ($errors->any())

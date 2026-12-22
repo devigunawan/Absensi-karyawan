@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * Mengisi jadwal otomatis dari shift tetap karyawan.
  * Jadwal yang diisi/diubah manual oleh HR tidak pernah ditimpa.
- * Semua hari di Kalender libur otomatis Off.
+ * Semua hari di menu Hari libur otomatis Off.
  */
 class ScheduleGenerator
 {

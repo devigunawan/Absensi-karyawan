@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Holidays;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\Holidays\Pages\CreateHoliday;
 use App\Filament\Resources\Holidays\Pages\EditHoliday;
 use App\Filament\Resources\Holidays\Pages\ListHolidays;
@@ -16,11 +17,11 @@ use Filament\Tables\Table;
 
 class HolidayResource extends Resource
 {
-    use \App\Filament\Concerns\AdminOnly;
+    use AdminOnly;
 
     protected static ?string $model = Holiday::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSun;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Pengaturan';
 
@@ -28,7 +29,7 @@ class HolidayResource extends Resource
 
     protected static ?string $modelLabel = 'hari libur';
 
-    protected static ?string $pluralModelLabel = 'Kalender libur';
+    protected static ?string $pluralModelLabel = 'Hari libur';
 
     public static function form(Schema $schema): Schema
     {

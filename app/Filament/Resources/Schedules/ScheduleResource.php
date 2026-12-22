@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Schedules;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\Schedules\Pages\CreateSchedule;
 use App\Filament\Resources\Schedules\Pages\EditSchedule;
 use App\Filament\Resources\Schedules\Pages\ListSchedules;
@@ -16,19 +17,19 @@ use Filament\Tables\Table;
 
 class ScheduleResource extends Resource
 {
-    use \App\Filament\Concerns\AdminOnly;
+    use AdminOnly;
 
     protected static ?string $model = Schedule::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     protected static string|\UnitEnum|null $navigationGroup = null;
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $modelLabel = 'jadwal shift';
+    protected static ?string $modelLabel = 'jadwal kerja';
 
-    protected static ?string $pluralModelLabel = 'Jadwal shift';
+    protected static ?string $pluralModelLabel = 'Jadwal kerja';
 
     public static function form(Schema $schema): Schema
     {

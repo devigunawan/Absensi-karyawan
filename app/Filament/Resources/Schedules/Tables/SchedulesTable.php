@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Schedules\Tables;
 use App\Filament\Resources\Schedules\Schemas\ScheduleForm;
 use App\Models\Employee;
 use App\Models\Schedule;
+use Carbon\CarbonPeriod;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -12,13 +13,13 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
+use Filament\Support\Colors\Color;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
-use Carbon\CarbonPeriod;
 
 class SchedulesTable
 {
@@ -36,7 +37,9 @@ class SchedulesTable
                     ->formatStateUsing(fn ($state, Schedule $record) => $record->shift?->label() ?? 'Off')
                     ->default('Off')
                     ->description(fn (Schedule $record) => $record->is_auto ? 'otomatis' : 'manual')
-                    ->color(fn (Schedule $record) => match ($record->shift?->name) { 'Pagi' => 'info', 'Siang' => 'warning', 'Malam' => 'primary', null => 'gray', default => 'success' }),
+                    ->color(fn (Schedule $record) => match ($record->shift?->name) {
+                        'Pagi' => 'info', 'Siang' => 'warning', 'Malam' => Color::Indigo, null => 'gray', default => 'success'
+                    }),
             ])
             ->filters([
                 Filter::make('week')

@@ -1,7 +1,7 @@
 // Service worker sederhana: simpan file tampilan supaya aplikasi cepat dibuka.
 // Data absen selalu diambil dari server (tidak disimpan di cache).
-var CACHE = 'absensi-v1';
-var ASSETS = ['/css/app.css?v=1', '/js/absen.js?v=1', '/icons/icon-192.png', '/manifest.webmanifest'];
+var CACHE = 'absensi-v2';
+var ASSETS = ['/css/app.css?v=2', '/js/absen.js?v=1'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }));
